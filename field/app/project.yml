@@ -1,0 +1,84 @@
+name: TonewellField
+options:
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: TONEWELL_FIELD
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "2"
+    DEVELOPMENT_TEAM: H9AAU6P4KY
+    CODE_SIGN_STYLE: Automatic
+targets:
+  TonewellField:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: ../../ipad/app/LRCDF/Engine.swift
+      - path: ../../ipad/app/LRCDF/Params.swift
+      - path: ../../ipad/app/LRCDF/Design.swift
+      - path: ../../ipad/app/LRCDF/MemoryRoom.swift
+      - path: ../../ipad/app/LRCDF/FaceGeometry.swift
+      - path: ../../ipad/app/LRCDF/VisionLandmarks.swift
+      - path: ../../ipad/app/LRCDF/ExportValidation.swift
+      - path: ../../ipad/app/LRCDF/models/LUTNet2.mlpackage
+      - path: ../../i18n/field/strings.json
+        buildPhase: resources
+      - path: Resources/bip39-english.txt
+      - path: Resources/Assets.xcassets
+        buildPhase: resources
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: ../../LICENSE
+        buildPhase: resources
+      - path: ../../NOTICE
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ding.tonewell.field
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    postCompileScripts:
+      - name: Localize Field permissions
+        script: |
+          python3 "$SRCROOT/../../packaging/field/make_infoplist_strings.py" "$SRCROOT/../../i18n/field/strings.json" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+        inputFiles:
+          - $(SRCROOT)/../../i18n/field/strings.json
+          - $(SRCROOT)/../../packaging/field/make_infoplist_strings.py
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/InfoPlist.strings
+  TonewellFieldLayoutTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ../../packaging/field/LayoutTests.swift
+    dependencies:
+      - target: TonewellField
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ding.tonewell.field.layout-tests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  TonewellField:
+    build:
+      targets:
+        TonewellField: all
+    test:
+      config: Release
+      targets:
+        - TonewellFieldLayoutTests
+    run:
+      config: Debug
+    archive:
+      config: Release
